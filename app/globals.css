@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Leaflet CSS (must be here for SSR-safe import in layout.js) ── */
+/* Imported via <link> in layout.js instead to avoid module resolution issues */
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-gray-800 antialiased;
+  }
+
+  /* Ensure Leaflet map tiles don't overflow */
+  .leaflet-container {
+    width: 100%;
+    height: 100%;
+    border-radius: 0.75rem;
+    z-index: 0;
+  }
+}
+
+@layer components {
+  /* ── Card ────────────────────────────────────────────── */
+  .card {
+    @apply rounded-2xl bg-white p-5 shadow-sm;
+  }
+
+  /* ── Card heading ────────────────────────────────────── */
+  .card-title {
+    @apply mb-3 text-base font-semibold text-forest;
+  }
+
+  /* ── Group sub-heading (uppercase, wide-tracked) ─────── */
+  .group-label {
+    @apply mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400;
+  }
+
+  /* ── Pill phone button ───────────────────────────────── */
+  .pill-btn {
+    @apply inline-block rounded-full bg-[#E7EFE3] px-3 py-0.5 text-sm font-medium text-forest;
+  }
+
+  /* ── Leaf-colored underline link ─────────────────────── */
+  .leaf-link {
+    @apply text-leaf underline underline-offset-2;
+  }
+
+  /* ── Primary action button ───────────────────────────── */
+  .btn-primary {
+    @apply rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white shadow
+           transition hover:bg-leaf focus:outline-none focus:ring-2 focus:ring-forest/50
+           disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* ── Secondary/ghost button ──────────────────────────── */
+  .btn-ghost {
+    @apply rounded-xl border border-forest/30 px-4 py-2 text-sm font-medium text-forest
+           transition hover:bg-pill-bg focus:outline-none focus:ring-2 focus:ring-forest/30;
+  }
+
+  /* ── Input field ─────────────────────────────────────── */
+  .input-field {
+    @apply w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm
+           text-gray-800 placeholder-gray-400 shadow-sm focus:border-forest/40
+           focus:outline-none focus:ring-2 focus:ring-forest/20;
+  }
+
+  /* ── Severity badge ──────────────────────────────────── */
+  .badge-low {
+    @apply rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800;
+  }
+  .badge-medium {
+    @apply rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-800;
+  }
+  .badge-high {
+    @apply rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800;
+  }
+}
+
+@layer utilities {
+  /* Smooth fade-in for cards/results */
+  .animate-fadein {
+    animation: fadein 0.4s ease both;
+  }
+
+  @keyframes fadein {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Spinner */
+  .spinner {
+    @apply inline-block h-5 w-5 animate-spin rounded-full border-2 border-forest/30 border-t-forest;
+  }
+}
