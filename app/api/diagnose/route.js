@@ -13,10 +13,10 @@ export async function POST(request) {
       );
     }
 
-    // Set a 15-second timeout for the diagnosis call
+    // Set a 60-second timeout for the diagnosis call
     const diagnosisPromise = diagnoseLeaf(imageBase64);
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Diagnosis timed out after 15 seconds. Please try again.")), 15000)
+      setTimeout(() => reject(new Error("Diagnosis timed out. Please try again with a smaller image or better connection.")), 60000)
     );
 
     const diagnosis = await Promise.race([diagnosisPromise, timeoutPromise]);

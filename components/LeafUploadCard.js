@@ -5,7 +5,7 @@ import { getTranslator } from "@/lib/i18n";
 
 /**
  * LeafUploadCard — file input + image preview.
- * Calls onImageReady({ file, base64, previewUrl }) when image is selected.
+ * Compresses images to ≤512px before sending to reduce API payload size.
  *
  * @param {{ language: "en"|"te", onImageReady: Function, imageState: object|null }} props
  */
@@ -17,14 +17,48 @@ export default function LeafUploadCard({ language, onImageReady, imageState }) {
   const processFile = (file) => {
     if (!file || !file.type.startsWith("image/")) return;
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target.result;
-      // Strip data URI prefix to get raw base64
-      const base64 = dataUrl.split(",")[1];
-      onImageReady({ file, base64, previewUrl: dataUrl });
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      // Compress: max 512px on longest side, quality 0.8
+      const MAX = 512;
+      let { width, height } = img;
+      if (width > MAX || height > MAX) {
+        if (width > height) {
+          height = Math.round((height * MAX) / width);
+          width = MAX;
+        } else {
+          width = Math.round((width * MAX) / height);
+          height = MAX;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const compressed = canvas.toDataURL("image/jpeg", 0.82);
+      const base64 = compressed.split(",")[1];
+      onImageReady({ file, base64, previewUrl: compressed, mimeType: "image/jpeg" });
     };
-    reader.readAsDataURL(file);
+
+    img.onerror = () => {
+      // Fallback: send as-is without compression
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(",")[1];
+        onImageReady({ file, base64, previewUrl: dataUrl });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    img.src = objectUrl;
   };
 
   const handleFileChange = (e) => {
